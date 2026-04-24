@@ -78,7 +78,16 @@ function consolidateBlocks(hex,side,index){
 		hex.comboMultiplier = 1;
 	}
 	var adder = deleting.length * deleting.length * hex.comboMultiplier;
+	
+	if (powerupEffects.doubleScoreActive) {
+		adder *= 2;
+		hex.texts.push(new Text(hex.x,hex.y,"x2 DOUBLE!","bold Q ","#e67e22",fadeUpAndOut));
+	}
+	
 	hex.texts.push(new Text(hex.x,hex.y,"+ "+adder.toString(),"bold Q ",deletedBlocks[0].color,fadeUpAndOut));
-		hex.lastColorScored = deletedBlocks[0].color;
+	hex.lastColorScored = deletedBlocks[0].color;
 	score += adder;
+	
+	var energyGain = adder * energyRate;
+	addEnergy(energyGain);
 }

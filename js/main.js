@@ -130,6 +130,8 @@ function init(b) {
 	$("#pauseBtn").show();
 	if (saveState.hex !== undefined) gameState = 1;
 
+	resetPowerupSystem();
+
 	settings.blockHeight = settings.baseBlockHeight * settings.scale;
 	settings.hexWidth = settings.baseHexWidth * settings.scale;
 	MainHex = saveState.hex || new Hex(settings.hexWidth);
