@@ -19,11 +19,19 @@ function render() {
 		ctx.globalAlpha = 1;
 	}
 
-	if (mirrorMode && gameState == 1) {
-		var pulseAlpha = 0.5 + 0.5 * Math.sin(MainHex.ct * 0.05);
-		ctx.globalAlpha = pulseAlpha;
-		renderText(trueCanvas.width / 2, 60 * settings.scale, 28, '#9b59b6', 'MIRROR MODE');
-		ctx.globalAlpha = 1;
+	if (gameState == 1) {
+		var now = Date.now();
+		if (mirrorMode) {
+			var timeLeft = Math.max(0, (mirrorModeEndTime - now) / 1000);
+			var pulseAlpha = 0.5 + 0.5 * Math.sin(MainHex.ct * 0.05);
+			ctx.globalAlpha = pulseAlpha;
+			renderText(trueCanvas.width / 2, 50 * settings.scale, 28, '#9b59b6', 'MIRROR MODE');
+			ctx.globalAlpha = 1;
+			renderText(trueCanvas.width / 2, 85 * settings.scale, 18, '#8e44ad', '剩余: ' + timeLeft.toFixed(1) + 's');
+		} else {
+			var timeToMirror = Math.max(0, (lastMirrorModeTime + mirrorModeInterval - now) / 1000);
+			renderText(trueCanvas.width / 2, 60 * settings.scale, 18, '#7f8c8d', '镜像模式: ' + timeToMirror.toFixed(1) + 's');
+		}
 	}
 
 	var i;
