@@ -83,9 +83,17 @@ function getPowerupById(id) {
 }
 
 function getRandomPowerup() {
-    var keys = Object.keys(powerups);
-    var randomKey = keys[randInt(0, keys.length)];
-    return powerups[randomKey];
+    var powerupList = [
+        powerups.CLEAR_SIDE,
+        powerups.CLEAR_LOWEST,
+        powerups.SLOW_DOWN,
+        powerups.RANDOM_CLEAR,
+        powerups.COLOR_BOMB,
+        powerups.SHIELD,
+        powerups.DOUBLE_SCORE
+    ];
+    var index = Math.floor(Math.random() * powerupList.length);
+    return powerupList[index];
 }
 
 function addEnergy(amount) {
@@ -400,18 +408,21 @@ function createPowerupReadyParticles() {
 function createPowerupUseParticles() {
     var centerX = trueCanvas.width / 2;
     var centerY = trueCanvas.height / 2;
+    var savedPowerup = currentPowerup;
     
     for (var wave = 0; wave < 3; wave++) {
-        setTimeout(function() {
-            for (var i = 0; i < 40; i++) {
-                var angle = Math.random() * Math.PI * 2;
-                var speed = 3 + Math.random() * 6;
-                var vx = Math.cos(angle) * speed;
-                var vy = Math.sin(angle) * speed;
-                var color = currentPowerup ? currentPowerup.color : "#fff";
-                powerupParticles.push(new PowerupParticle(centerX, centerY, color, vx, vy, 4 + Math.random() * 6, 100));
-            }
-        }, wave * 50);
+        (function(waveNum, powerup) {
+            setTimeout(function() {
+                for (var i = 0; i < 40; i++) {
+                    var angle = Math.random() * Math.PI * 2;
+                    var speed = 3 + Math.random() * 6;
+                    var vx = Math.cos(angle) * speed;
+                    var vy = Math.sin(angle) * speed;
+                    var color = powerup ? powerup.color : "#fff";
+                    powerupParticles.push(new PowerupParticle(centerX, centerY, color, vx, vy, 4 + Math.random() * 6, 100));
+                }
+            }, waveNum * 50);
+        })(wave, savedPowerup);
     }
 }
 
