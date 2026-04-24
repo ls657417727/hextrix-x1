@@ -89,6 +89,7 @@ window.achievementStats = {
 	highestCombo: 0,
 	longestGameTime: 0
 };
+window.beforeAchievementsState = null;
 
 function loadAchievements() {
 	var saved = localStorage.getItem("achievements");
@@ -327,7 +328,7 @@ function showAchievementsPage() {
 		pause();
 	}
 	
-	prevGameState = gameState;
+	beforeAchievementsState = gameState;
 	gameState = 5;
 	
 	var achievementsHtml = generateAchievementsPageHtml();
@@ -352,7 +353,10 @@ function showAchievementsPage() {
 	$("#achievementsCloseBtn").off("click").on("click", function() {
 		$("#achievementsPage").fadeOut(300, function() {
 			$("#achievementsPage").remove();
-			gameState = prevGameState || 0;
+			gameState = beforeAchievementsState;
+			if (gameState === null || gameState === undefined) {
+				gameState = 0;
+			}
 		});
 	});
 }
