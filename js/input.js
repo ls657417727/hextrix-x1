@@ -3,7 +3,7 @@ function addKeyListeners() {
 		keys: "left",
 		on_keydown: function() {
 			if (MainHex && gameState !== 0) {
-				MainHex.rotate(1);
+				MainHex.rotate(mirrorMode ? -1 : 1);
 			}
 		}
 	});
@@ -12,7 +12,7 @@ function addKeyListeners() {
 		keys: "right",
 		on_keydown: function() {
 			if (MainHex && gameState !== 0){
-				MainHex.rotate(-1);
+				MainHex.rotate(mirrorMode ? 1 : -1);
 			}
 		}
 	});
@@ -43,7 +43,7 @@ function addKeyListeners() {
 		keys: "a",
 		on_keydown: function() {
 			if (MainHex && gameState !== 0) {
-				MainHex.rotate(1);
+				MainHex.rotate(mirrorMode ? -1 : 1);
 			}
 		}
 	});
@@ -52,7 +52,7 @@ function addKeyListeners() {
 		keys: "d",
 		on_keydown: function() {
 			if (MainHex && gameState !== 0){
-				MainHex.rotate(-1);
+				MainHex.rotate(mirrorMode ? 1 : -1);
 			}
 		}
 	});
@@ -227,10 +227,10 @@ function handleClickTap(x,y) {
 	}
 
 	if (x < window.innerWidth/2) {
-		MainHex.rotate(1);
+		MainHex.rotate(mirrorMode ? -1 : 1);
 	}
 	if (x > window.innerWidth/2) {
-		MainHex.rotate(-1);
+		MainHex.rotate(mirrorMode ? 1 : -1);
 	}
 }
 

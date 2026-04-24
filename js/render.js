@@ -3,6 +3,9 @@ function render() {
 	if (gameState === 0) {
 		grey = "rgb(220, 223, 225)";
 	}
+	if (mirrorMode) {
+		grey = '#9b59b6';
+	}
 	
 	ctx.clearRect(0, 0, trueCanvas.width, trueCanvas.height);
 	clearGameBoard();
@@ -14,6 +17,23 @@ function render() {
 		drawPolygon(trueCanvas.width / 2 , trueCanvas.height / 2 , 6, (settings.rows * settings.blockHeight) * (2/Math.sqrt(3)) + settings.hexWidth, 30, grey, false,6);
 		drawTimer();
 		ctx.globalAlpha = 1;
+	}
+
+	if (gameState == 1) {
+		var now = Date.now();
+		var rightX = trueCanvas.width - 120 * settings.scale;
+		if (mirrorMode) {
+			var timeLeft = Math.max(0, (mirrorModeEndTime - now) / 1000);
+			var pulseAlpha = 0.5 + 0.5 * Math.sin(MainHex.ct * 0.05);
+			ctx.globalAlpha = pulseAlpha;
+			renderText(rightX, 70 * settings.scale, 24, '#9b59b6', '镜像模式');
+			ctx.globalAlpha = 1;
+			renderText(rightX, 105 * settings.scale, 28, '#8e44ad', timeLeft.toFixed(1) + 's');
+		} else {
+			var timeToMirror = Math.max(0, (lastMirrorModeTime + mirrorModeInterval - now) / 1000);
+			renderText(rightX, 70 * settings.scale, 22, '#7f8c8d', '镜像倒计时');
+			renderText(rightX, 105 * settings.scale, 28, '#95a5a6', timeToMirror.toFixed(1) + 's');
+		}
 	}
 
 	var i;
