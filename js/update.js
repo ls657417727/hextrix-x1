@@ -14,10 +14,11 @@ function update(dt) {
 	var block;
 
 	var objectsToRemove = [];
+	var speedMult = burstModeActive ? burstModeSpeedMultiplier : 1;
 	for (i = 0; i < blocks.length; i++) {
 		MainHex.doesBlockCollide(blocks[i]);
 		if (!blocks[i].settled) {
-			if (!blocks[i].initializing) blocks[i].distFromHex -= blocks[i].iter * dt * settings.scale;
+			if (!blocks[i].initializing) blocks[i].distFromHex -= blocks[i].iter * dt * settings.scale * speedMult;
 		} else if (!blocks[i].removed) {
 			blocks[i].removed = 1;
 		}
@@ -51,13 +52,14 @@ function update(dt) {
 		}
 	}
 
+	speedMult = burstModeActive ? burstModeSpeedMultiplier : 1;
 	for (i = 0; i < MainHex.blocks.length; i++) {
 		for (j = 0; j < MainHex.blocks[i].length; j++) {
 			block = MainHex.blocks[i][j];
 			MainHex.doesBlockCollide(block, j, MainHex.blocks[i]);
 
 			if (!MainHex.blocks[i][j].settled) {
-				MainHex.blocks[i][j].distFromHex -= block.iter * dt * settings.scale;
+				MainHex.blocks[i][j].distFromHex -= block.iter * dt * settings.scale * speedMult;
 			}
 		}
 	}

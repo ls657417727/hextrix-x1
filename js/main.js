@@ -126,6 +126,13 @@ function init(b) {
 	tweetblock=false;
 	scoreOpacity = 0;
 	gameState = 1;
+
+	comboMeterValue = 0;
+	burstModeActive = false;
+	burstModeStartTime = 0;
+	lastEliminatedColor = null;
+	consecutiveSameColorCount = 0;
+	dangerDefusedRecently = false;
 	$("#restartBtn").hide();
 	$("#pauseBtn").show();
 	if (saveState.hex !== undefined) gameState = 1;

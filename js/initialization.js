@@ -110,6 +110,17 @@ function initialize(a) {
 	window.score = 0;
 	window.scoreAdditionCoeff = 1;
 	window.prevScore = 0;
+
+	window.comboMeterValue = 0;
+	window.comboMeterMax = 100;
+	window.burstModeActive = false;
+	window.burstModeStartTime = 0;
+	window.burstModeDuration = 5 * 60;
+	window.lastEliminatedColor = null;
+	window.consecutiveSameColorCount = 0;
+	window.dangerDefusedRecently = false;
+	window.burstModeSpeedMultiplier = 0.6;
+	window.burstModeScoreMultiplier = 2;
 	window.numHighScores = 3;
 
 	highscores = [];
