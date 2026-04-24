@@ -86,7 +86,13 @@ function addKeyListeners() {
 
 	keypress.register_combo({
 		keys: "space",
-		on_keydown: function(){pause();}
+		on_keydown: function(){
+			if (powerupReady && gameState == 1) {
+				usePowerup();
+			} else {
+				pause();
+			}
+		}
 	});
 
 	keypress.register_combo({
