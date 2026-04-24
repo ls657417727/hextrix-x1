@@ -133,6 +133,12 @@ function initialize(a) {
 	window.importedHistory = undefined;
 	window.startTime = undefined;
 	window.gameState;
+	
+	window.mirrorMode = false;
+	window.mirrorModeInterval = 20000;
+	window.mirrorModeDuration = 10000;
+	window.lastMirrorModeTime = 0;
+	window.mirrorModeEndTime = 0;
 	setStartScreen();
 	if (a != 1) {
 		window.canRestart = 1;

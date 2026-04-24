@@ -179,6 +179,10 @@ function init(b) {
 	startTime = Date.now();
 	waveone = saveState.wavegen || new waveGen(MainHex);
 
+	mirrorMode = false;
+	lastMirrorModeTime = startTime;
+	mirrorModeEndTime = 0;
+
 	MainHex.texts = []; //clear texts
 	MainHex.delay = 15;
 	hideText();
@@ -235,6 +239,18 @@ function animLoop() {
 		requestAnimFrame(animLoop);
 		render();
 		var now = Date.now();
+		
+		if (!mirrorMode && (now - lastMirrorModeTime >= mirrorModeInterval)) {
+			mirrorMode = true;
+			mirrorModeEndTime = now + mirrorModeDuration;
+			MainHex.swapMirrorBlocks();
+		}
+		
+		if (mirrorMode && now >= mirrorModeEndTime) {
+			mirrorMode = false;
+			lastMirrorModeTime = now;
+		}
+		
 		var dt = (now - lastTime)/16.666 * rush;
 		if (spd > 1) {
 			dt *= spd;
