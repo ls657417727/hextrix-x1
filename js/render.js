@@ -1,4 +1,6 @@
 function render() {
+	updateBurstMode();
+	
 	var grey = '#bdc3c7';
 	if (gameState === 0) {
 		grey = "rgb(220, 223, 225)";
@@ -11,9 +13,22 @@ function render() {
 			op += 0.01;
 		}
 		ctx.globalAlpha = op;
+		
+		if (burstModeActive) {
+			var pulseAlpha = 0.3 + 0.2 * Math.sin(MainHex.ct * 0.1);
+			ctx.globalAlpha = pulseAlpha;
+			var outerRadius = (settings.rows * settings.blockHeight) * (2/Math.sqrt(3)) + settings.hexWidth + 20 * settings.scale;
+			drawPolygon(trueCanvas.width / 2, trueCanvas.height / 2, 6, outerRadius, 30, '#f39c12', 8 * settings.scale, '#e67e22');
+			ctx.globalAlpha = op;
+		}
+		
 		drawPolygon(trueCanvas.width / 2 , trueCanvas.height / 2 , 6, (settings.rows * settings.blockHeight) * (2/Math.sqrt(3)) + settings.hexWidth, 30, grey, false,6);
 		drawTimer();
 		ctx.globalAlpha = 1;
+		
+		if (gameState === 1 || gameState === -1) {
+			drawComboMeter();
+		}
 	}
 
 	var i;
@@ -114,4 +129,86 @@ function drawKey(key, x, y) {
 			drawKey("right", x + 5, y);
 	}
 	ctx.restore();
+}
+
+function drawComboMeter() {
+	var meterWidth = 200 * settings.scale;
+	var meterHeight = 15 * settings.scale;
+	var meterX = (trueCanvas.width - meterWidth) / 2;
+	var meterY = trueCanvas.height - 60 * settings.scale;
+	
+	ctx.save();
+	ctx.globalAlpha = 0.8;
+	
+	ctx.fillStyle = '#34495e';
+	ctx.beginPath();
+	ctx.roundRect(meterX, meterY, meterWidth, meterHeight, 5 * settings.scale);
+	ctx.fill();
+	
+	var fillPercentage = comboMeterValue / comboMeterMax;
+	var fillWidth = meterWidth * fillPercentage;
+	
+	var gradient = ctx.createLinearGradient(meterX, meterY, meterX + fillWidth, meterY);
+	if (burstModeActive) {
+		gradient.addColorStop(0, '#f39c12');
+		gradient.addColorStop(1, '#e67e22');
+		var pulse = 0.8 + 0.2 * Math.sin(MainHex.ct * 0.15);
+		ctx.globalAlpha = pulse;
+	} else {
+		gradient.addColorStop(0, '#3498db');
+		gradient.addColorStop(0.5, '#9b59b6');
+		gradient.addColorStop(1, '#e74c3c');
+	}
+	
+	if (fillWidth > 0) {
+		ctx.fillStyle = gradient;
+		ctx.beginPath();
+		ctx.roundRect(meterX, meterY, fillWidth, meterHeight, 5 * settings.scale);
+		ctx.fill();
+	}
+	
+	ctx.strokeStyle = '#2c3e50';
+	ctx.lineWidth = 2 * settings.scale;
+	ctx.beginPath();
+	ctx.roundRect(meterX, meterY, meterWidth, meterHeight, 5 * settings.scale);
+	ctx.stroke();
+	
+	ctx.globalAlpha = 1;
+	ctx.textAlign = 'center';
+	ctx.font = (14 * settings.scale) + 'px Exo';
+	ctx.fillStyle = '#2c3e50';
+	
+	if (burstModeActive) {
+		var remaining = Math.ceil((burstModeDuration - (MainHex.ct - burstModeStartTime)) / 60);
+		ctx.fillText('BURST MODE: ' + remaining + 's', trueCanvas.width / 2, meterY - 8 * settings.scale);
+		
+		ctx.font = (12 * settings.scale) + 'px Exo';
+		ctx.fillStyle = '#e67e22';
+		ctx.fillText('x' + burstModeScoreMultiplier + ' Score | Slower Speed', trueCanvas.width / 2, meterY + meterHeight + 15 * settings.scale);
+	} else {
+		ctx.fillText('COMBO METER', trueCanvas.width / 2, meterY - 8 * settings.scale);
+		
+		if (consecutiveSameColorCount > 1) {
+			ctx.font = (12 * settings.scale) + 'px Exo';
+			ctx.fillStyle = '#3498db';
+			ctx.fillText(consecutiveSameColorCount + 'x Same Color Streak', trueCanvas.width / 2, meterY + meterHeight + 15 * settings.scale);
+		}
+	}
+	
+	ctx.restore();
+}
+
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+	CanvasRenderingContext2D.prototype.roundRect = function(x, y, width, height, radius) {
+		if (width < 2 * radius) radius = width / 2;
+		if (height < 2 * radius) radius = height / 2;
+		this.beginPath();
+		this.moveTo(x + radius, y);
+		this.arcTo(x + width, y, x + width, y + height, radius);
+		this.arcTo(x + width, y + height, x, y + height, radius);
+		this.arcTo(x, y + height, x, y, radius);
+		this.arcTo(x, y, x + width, y, radius);
+		this.closePath();
+		return this;
+	};
 }
