@@ -120,6 +120,13 @@ function initialize(a) {
 			highscores = [];
 		}
 	}
+	
+	loadAchievements();
+	
+	window.showAchievementsPage = showAchievementsPage;
+	window.unlockAchievement = unlockAchievement;
+	window.checkAchievements = checkAchievements;
+	
 	window.blocks = [];
 	window.MainHex;
 	window.gdx = 0;
