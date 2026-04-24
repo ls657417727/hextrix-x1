@@ -134,6 +134,33 @@ function Hex(sideLength) {
 				this.lastRotate = Date.now();
 	};
 
+	this.swapMirrorBlocks = function() {
+		var mirrorPairs = [[0, 3], [1, 4], [2, 5]];
+		var i, j, temp;
+
+		for (i = 0; i < mirrorPairs.length; i++) {
+			var lane1 = mirrorPairs[i][0];
+			var lane2 = mirrorPairs[i][1];
+
+			var blocks1 = this.blocks[lane1];
+			var blocks2 = this.blocks[lane2];
+
+			for (j = 0; j < blocks1.length; j++) {
+				blocks1[j].attachedLane = lane2;
+				blocks1[j].targetAngle += 180;
+			}
+
+			for (j = 0; j < blocks2.length; j++) {
+				blocks2[j].attachedLane = lane1;
+				blocks2[j].targetAngle += 180;
+			}
+
+			temp = this.blocks[lane1];
+			this.blocks[lane1] = this.blocks[lane2];
+			this.blocks[lane2] = temp;
+		}
+	};
+
 	this.draw = function() {
 		this.x = trueCanvas.width/2;
 
