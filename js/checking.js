@@ -97,7 +97,7 @@ function consolidateBlocks(hex,side,index){
 	
 	if(deleting.length<3){
 		if (!burstModeActive) {
-			comboMeterValue = Math.max(0, comboMeterValue - 15);
+			comboMeterValue = Math.max(0, comboMeterValue - 8);
 		}
 		return;
 	}
@@ -134,9 +134,9 @@ function consolidateBlocks(hex,side,index){
 			lastEliminatedColor = currentColor;
 		}
 		
-		var baseFill = 15;
+		var baseFill = 40;
 		var sameColorBonus = (consecutiveSameColorCount - 1) * 10;
-		var dangerBonus = wasInDanger ? 30 : 0;
+		var dangerBonus = wasInDanger ? 25 : 0;
 		var totalFill = baseFill + sameColorBonus + dangerBonus;
 		
 		fillComboMeter(totalFill, currentColor);
@@ -148,7 +148,11 @@ function consolidateBlocks(hex,side,index){
 		consecutiveSameColorCount = 1;
 		lastEliminatedColor = currentColor;
 		
-		comboMeterValue = Math.max(0, comboMeterValue - 20);
+		var baseFill = 25;
+		var dangerBonus = wasInDanger ? 25 : 0;
+		var totalFill = baseFill + dangerBonus;
+		
+		fillComboMeter(totalFill, currentColor);
 	}
 	
 	var scoreMultiplier = burstModeActive ? burstModeScoreMultiplier : 1;
