@@ -71,6 +71,8 @@ function consolidateBlocks(hex,side,index){
 		hex.lastCombo = now;
 		var coords = findCenterOfBlocks(deletedBlocks);
 		hex.texts.push(new Text(coords['x'],coords['y'],"x "+hex.comboMultiplier.toString(),"bold Q","#fff",fadeUpAndOut));
+		
+		checkAchievements("combo", hex.comboMultiplier);
 	}
 	else{
 		settings.comboTime = 240;
@@ -81,4 +83,6 @@ function consolidateBlocks(hex,side,index){
 	hex.texts.push(new Text(hex.x,hex.y,"+ "+adder.toString(),"bold Q ",deletedBlocks[0].color,fadeUpAndOut));
 		hex.lastColorScored = deletedBlocks[0].color;
 	score += adder;
+	
+	checkAchievements("score", score);
 }
