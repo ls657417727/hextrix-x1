@@ -305,6 +305,11 @@ function animLoop() {
 		render();
 		return;
 
+	case 5:
+		requestAnimFrame(animLoop);
+		render();
+		break;
+
 	default:
 		initialize();
 		setStartScreen();
@@ -338,10 +343,26 @@ function checkGameOver() {
 	for (var i = 0; i < MainHex.sides; i++) {
 		if (isInfringing(MainHex)) {
 			$.get('http://54.183.184.126/' + String(score))
+			
+			var isNewHighScore = false;
+			if (highscores.length === 0 || score > highscores[0]) {
+				isNewHighScore = true;
+			}
+			
 			if (highscores.indexOf(score) == -1) {
 				highscores.push(score);
 			}
 			writeHighScores();
+			
+			if (isNewHighScore) {
+				checkAchievements("new_highscore", score);
+			}
+			
+			var gameTime = (Date.now() - startTime) / 1000;
+			checkAchievements("game_time", gameTime);
+			
+			checkAchievements("game_over", score);
+			
 			gameOverDisplay();
 			return true;
 		}

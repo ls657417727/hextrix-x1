@@ -60,6 +60,10 @@ function render() {
 		ctx.globalAlpha = 1;
 	}
 
+	if (window.achievementPopup) {
+		renderAchievementPopup();
+	}
+
 	settings.prevScale = settings.scale;
 	settings.hexWidth = settings.baseHexWidth * settings.scale;
 	settings.blockHeight = settings.baseBlockHeight * settings.scale;

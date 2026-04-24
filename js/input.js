@@ -90,6 +90,13 @@ function addKeyListeners() {
 	});
 
 	keypress.register_combo({
+		keys: "c",
+		on_keydown: function() {
+			showAchievementsPage();
+		}
+	});
+
+	keypress.register_combo({
 		keys: "q",
 		on_keydown: function() {
 			if (devMode) toggleDevTools();
@@ -121,6 +128,11 @@ function addKeyListeners() {
 			$('#helpScreen').fadeOut(150, "linear");
 		}
 		pause();
+		return false;
+	});
+
+	$("#achievementsBtn").on('touchstart mousedown', function() {
+		showAchievementsPage();
 		return false;
 	});
 
