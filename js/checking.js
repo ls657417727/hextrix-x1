@@ -1,11 +1,62 @@
 function search(twoD,oneD){
-	// Searches a two dimensional array to see if it contains a one dimensional array. indexOf doesn't work in this case
 	for(var i=0;i<twoD.length;i++){
 		if(twoD[i][0] == oneD[0] && twoD[i][1] == oneD[1]) {
 			return true;
 		}
 	}
 	return false;
+}
+
+function checkDanger(hex) {
+	for (var i = 0; i < hex.sides; i++) {
+		var subTotal = 0;
+		for (var j = 0; j < hex.blocks[i].length; j++) {
+			subTotal += hex.blocks[i][j].deleted;
+		}
+		if (hex.blocks[i].length - subTotal >= settings.rows - 1) {
+			return true;
+		}
+	}
+	return false;
+}
+
+function fillComboMeter(amount, color) {
+	if (burstModeActive) {
+		return;
+	}
+	
+	comboMeterValue = Math.min(comboMeterMax, comboMeterValue + amount);
+	
+	if (comboMeterValue >= comboMeterMax) {
+		triggerBurstMode();
+	}
+}
+
+function triggerBurstMode() {
+	burstModeActive = true;
+	burstModeStartTime = MainHex.ct;
+	comboMeterValue = comboMeterMax;
+	
+	MainHex.texts.push(new Text(
+		MainHex.x, 
+		MainHex.y - 50 * settings.scale, 
+		"BURST MODE!", 
+		"bold Q", 
+		"#f39c12", 
+		fadeUpAndOut
+	));
+}
+
+function updateBurstMode() {
+	if (burstModeActive) {
+		var elapsed = MainHex.ct - burstModeStartTime;
+		if (elapsed >= burstModeDuration) {
+			burstModeActive = false;
+			comboMeterValue = 0;
+			lastEliminatedColor = null;
+			consecutiveSameColorCount = 0;
+		}
+	}
 }
 
 function floodFill(hex, side, index, deleting) {
@@ -63,7 +114,9 @@ function consolidateBlocks(hex,side,index){
 		}
 	}
 
-	// add scores
+	var currentColor = deletedBlocks[0].color;
+	var wasInDanger = checkDanger(hex);
+	
 	var now = MainHex.ct;
 	if(now - hex.lastCombo < settings.comboTime ){
 		settings.comboTime = (1/settings.creationSpeedModifier) * (waveone.nextGen/16.666667) * 3;
@@ -76,9 +129,32 @@ function consolidateBlocks(hex,side,index){
 		settings.comboTime = 240;
 		hex.lastCombo = now;
 		hex.comboMultiplier = 1;
+		consecutiveSameColorCount = 0;
 	}
-	var adder = deleting.length * deleting.length * hex.comboMultiplier;
-	hex.texts.push(new Text(hex.x,hex.y,"+ "+adder.toString(),"bold Q ",deletedBlocks[0].color,fadeUpAndOut));
-		hex.lastColorScored = deletedBlocks[0].color;
+	
+	if (currentColor === lastEliminatedColor) {
+		consecutiveSameColorCount++;
+	} else {
+		consecutiveSameColorCount = 1;
+		lastEliminatedColor = currentColor;
+	}
+	
+	var baseFill = 15;
+	var sameColorBonus = (consecutiveSameColorCount - 1) * 10;
+	var dangerBonus = wasInDanger ? 30 : 0;
+	var totalFill = baseFill + sameColorBonus + dangerBonus;
+	
+	fillComboMeter(totalFill, currentColor);
+	
+	var scoreMultiplier = burstModeActive ? burstModeScoreMultiplier : 1;
+	var adder = deleting.length * deleting.length * hex.comboMultiplier * scoreMultiplier;
+	
+	if (burstModeActive) {
+		hex.texts.push(new Text(hex.x,hex.y,"+ "+adder.toString(),"bold Q ","#f39c12",fadeUpAndOut));
+	} else {
+		hex.texts.push(new Text(hex.x,hex.y,"+ "+adder.toString(),"bold Q ",deletedBlocks[0].color,fadeUpAndOut));
+	}
+	
+	hex.lastColorScored = deletedBlocks[0].color;
 	score += adder;
 }
