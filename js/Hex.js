@@ -63,24 +63,25 @@ function Hex(sideLength) {
 
 		if (position !== undefined) {
 			arr = tArr;
+			var speedMult = burstModeActive ? burstModeSpeedMultiplier : 1;
 			if (position <= 0) {
-				if (block.distFromHex - block.iter * this.dt * settings.scale - (this.sideLength / 2) * Math.sqrt(3) <= 0) {
+				if (block.distFromHex - block.iter * this.dt * settings.scale * speedMult - (this.sideLength / 2) * Math.sqrt(3) <= 0) {
 					block.distFromHex = (this.sideLength / 2) * Math.sqrt(3);
 					block.settled = 1;
 					block.checked = 1;
 				} else {
 					block.settled = 0;
-					block.iter = 1.5 + (waveone.difficulty/15) * 3;
+					block.iter = (1.5 + (waveone.difficulty/15) * 3) * speedMult;
 				}
 			} else {
-				if (arr[position - 1].settled && block.distFromHex - block.iter * this.dt * settings.scale - arr[position - 1].distFromHex - arr[position - 1].height <= 0) {
+				if (arr[position - 1].settled && block.distFromHex - block.iter * this.dt * settings.scale * speedMult - arr[position - 1].distFromHex - arr[position - 1].height <= 0) {
 					block.distFromHex = arr[position - 1].distFromHex + arr[position - 1].height;
 					block.settled = 1;
 					block.checked = 1;
 				}
 				else {
 					block.settled = 0;
-					block.iter = 1.5 + (waveone.difficulty/15) * 3;
+					block.iter = (1.5 + (waveone.difficulty/15) * 3) * speedMult;
 				}
 			}
 		} else {
