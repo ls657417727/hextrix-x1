@@ -2,6 +2,10 @@
 //remember to update history function to show the respective iter speeds
 function update(dt) {
 	MainHex.dt = dt;
+	
+	updateParticles(dt);
+	updatePowerupEffects(dt);
+	
 	if (gameState == 1) {
 		waveone.update();
 		if (MainHex.ct - waveone.prevTimeScored > 1000) {
